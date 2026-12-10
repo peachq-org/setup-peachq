@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
-        version: [0.92.20261116, 0.92.20261115, v0.92, latest]
+        version: [0.94.20261210, 0.92.20261116, 0.92.20261115, v0.92, latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./
         with:
-          version: 0.92.20261116
+          version: 0.94.20261210
           add-to-path: 'true'
       - run: '[ "$(command -v q)" = "$PEACHQ_Q" ]'
 
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./
         with:
-          version: 0.92.20261116
+          version: 0.94.20261210
           add-to-path: 'true'
           args: -classic it's
       - run: test/args.sh
@@ -63,7 +63,7 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          version: 0.92.20261116
+          version: 0.94.20261210
           args: -classic
       - name: args without add-to-path is refused
         run: '[ "${{ steps.alone.outcome }}" = failure ]'
@@ -80,15 +80,15 @@ jobs:
       - id: std
         uses: ./
         with:
-          version: 0.92.20261118
+          version: 0.94.20261210
       - id: pq
         uses: ./
         with:
-          version: 0.92.20261118
+          version: 0.94.20261210
           duckdb: 'true'
       - name: the DuckDB build installs beside the standard one, not over it
         env:
-          REQUESTED: 0.92.20261118
+          REQUESTED: 0.94.20261210
           STD: ${{ steps.std.outputs.q-path }}
           Q_PATH: ${{ steps.pq.outputs.q-path }}
           Q_VERSION: ${{ steps.pq.outputs.version }}
@@ -104,7 +104,7 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          version: 0.92.20261118
+          version: 0.94.20261210
           duckdb: 'true'
           dist-url: https://peachq.org/file
       - name: peachq.org has no pinned DuckDB build, and says so
@@ -118,11 +118,11 @@ jobs:
       - id: pq
         uses: ./
         with:
-          version: 0.92.20261116
+          version: 0.94.20261210
           dist-url: https://peachq.org/file
       - name: the build came from peachq.org
         env:
-          REQUESTED: 0.92.20261116
+          REQUESTED: 0.94.20261210
           Q_PATH: ${{ steps.pq.outputs.q-path }}
           Q_VERSION: ${{ steps.pq.outputs.version }}
         run: |
@@ -143,11 +143,11 @@ jobs:
       - id: pq
         uses: ./
         with:
-          version: 0.92.20261118
+          version: 0.94.20261210
           add-to-path: 'true'
           args: -classic it's
       - env:
-          REQUESTED: 0.92.20261118
+          REQUESTED: 0.94.20261210
           Q_PATH: ${{ steps.pq.outputs.q-path }}
           Q_VERSION: ${{ steps.pq.outputs.version }}
         run: test/check-install.sh
@@ -179,11 +179,11 @@ jobs:
       - id: pq
         uses: ./
         with:
-          version: 0.92.20261116
+          version: 0.94.20261210
           add-to-path: 'true'
           args: -classic it's
       - env:
-          REQUESTED: 0.92.20261116
+          REQUESTED: 0.94.20261210
           Q_PATH: ${{ steps.pq.outputs.q-path }}
           Q_VERSION: ${{ steps.pq.outputs.version }}
         run: test/check-install.sh
@@ -192,6 +192,6 @@ jobs:
       - run: test/install-sh.sh
       - uses: ./
         with:
-          version: 0.92.20261118
+          version: 0.94.20261210
           duckdb: 'true'
       - run: '"$QCMD" test/duckdb.q < /dev/null'

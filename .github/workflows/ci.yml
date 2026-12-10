@@ -154,6 +154,7 @@ jobs:
       - run: test/smoke.sh
       - run: test/args.sh
       - run: test/install-sh.sh
+      - run: test/no-unzip.sh
       - name: QCMD and the q shim from PowerShell
         shell: pwsh
         run: |

@@ -169,8 +169,21 @@ expected=$(cut -d' ' -f1 < "$tmp/peachq.$ext.sha256")
 say "checksum verified: $from $sum"
 attest "$sum" "$tmp/peachq.$ext"
 
+# unzip_ <zip> <dir>. Git Bash on GitHub's windows-2025-vs2026 image has no unzip; Windows' own tar.exe (bsdtar)
+# reads zip, as Git's GNU tar does not.
+unzip_() {
+  local wtar
+  if command -v unzip > /dev/null; then unzip -q "$1" -d "$2"; return; fi
+  command -v cygpath > /dev/null || die "unzip is needed to unpack $from"
+  wtar=$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe
+  if [ -x "$wtar" ]; then "$wtar" -xf "$(cygpath -w "$1")" -C "$(cygpath -w "$2")"
+  else ZIP=$(cygpath -w "$1") DEST=$(cygpath -w "$2") powershell.exe -NoProfile -NonInteractive -Command \
+    '$ErrorActionPreference = "Stop"; Expand-Archive -LiteralPath $env:ZIP -DestinationPath $env:DEST'
+  fi
+}
+
 mkdir "$tmp/peachq"
-if [ "$ext" = zip ]; then unzip -q "$tmp/peachq.zip" -d "$tmp/peachq"; else tar -xzf "$tmp/peachq.$ext" -C "$tmp/peachq"; fi
+if [ "$ext" = zip ]; then unzip_ "$tmp/peachq.zip" "$tmp/peachq"; else tar -xzf "$tmp/peachq.$ext" -C "$tmp/peachq"; fi
 [ -x "$tmp/peachq/$exe" ] || die "$from holds no $exe"
 [ "$duckdb" = false ] || ls "$tmp/peachq" | grep -Eqx '(lib)?duckdb\.(so|dylib|dll)' || die "$from holds no DuckDB library"
 got=$(pq_version "$tmp/peachq/$exe") || got=

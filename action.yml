@@ -8,7 +8,7 @@ branding:
 inputs:
   version:
     description: >-
-      The peachq to install: an exact build such as 0.92.20261116 (recommended), a release tag such as v0.92,
+      The peachq to install: an exact build such as 0.94.20261210 (recommended), a release tag such as v0.92,
       or latest. Required, so a workflow never changes engine without a commit.
     required: true
   dist-url:
@@ -42,7 +42,7 @@ outputs:
     description: Absolute path of the installed q (on Windows, q.exe as a C:\ path).
     value: ${{ steps.install.outputs.q-path }}
   version:
-    description: The installed build, as .pq.version reports it (e.g. 0.92.20261116).
+    description: The installed build, as .pq.version reports it (e.g. 0.94.20261210).
     value: ${{ steps.install.outputs.version }}
 
 runs:

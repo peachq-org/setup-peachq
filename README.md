@@ -3,8 +3,8 @@
 Install [peachq](https://github.com/peachq-org/peachq) in CI: a pinned release, checksum-verified, with the absolute
 path of its `q` exported as `QCMD` and `PEACHQ_Q`.
 
-peachq is an open-source (MIT) q. Because anyone may download and run it, a GitHub-hosted runner can use it to run a
-q project's checks. For a ready-made template that uses this action, see
+peachq is a q that anyone may download and run, so a GitHub-hosted runner can use it to run a q project's checks (see
+[peachq's license](#peachqs-license)). For a ready-made template that uses this action, see
 [peachq-starter](https://github.com/peachq-org/peachq-starter).
 
 ## Use the action
@@ -12,7 +12,7 @@ q project's checks. For a ready-made template that uses this action, see
 ```yaml
 - uses: peachq-org/setup-peachq@v1.2.0
   with:
-    version: 0.92.20261120
+    version: 0.94.20261210
 - run: $QCMD tests/run.q
 ```
 
@@ -20,7 +20,7 @@ Releases are immutable, so `v1.2.0` always names the same commit; orgs that requ
 
 | input | | |
 |---|---|---|
-| `version` | required | An exact build such as `0.92.20261120` (recommended), a release tag such as `v0.92`, or `latest`. There is no default, so the engine changes only when a commit changes it. |
+| `version` | required | An exact build such as `0.94.20261210` (recommended), a release tag such as `v0.92`, or `latest`. There is no default, so the engine changes only when a commit changes it. |
 | `dist-url` | optional | Download from `https://peachq.org/file`, or from your own mirror of it, instead of GitHub Releases (see below). |
 | `add-to-path` | optional, `false` | Also put peachq on `PATH` as `q`. Off by default, so no script that runs plain `q` mistakes peachq for another q. |
 | `duckdb` | optional, `false` | Install the build with DuckDB bundled, for `s)` SQL, Parquet, `s3://` and Kafka (see below). |
@@ -37,8 +37,9 @@ architecture and download source). A tag or `latest` can move, so it is download
 
 ### Projects whose own scripts call `q`
 
-peachq prints kdb+'s text only with `-classic`, and a script that starts `q` itself cannot pass it. With
-`add-to-path: true` and `args: -classic`, the `q` on `PATH` is a two-line shim that runs peachq with the caller's
+A script that starts `q` itself cannot pass it the flags your project needs. Builds before 0.94 print kdb+'s text only
+with `-classic`; from 0.94 classic is the default, and `-classic 0` turns it off. With `add-to-path: true` and
+`args: -classic`, the `q` on `PATH` is a two-line shim that runs peachq with the caller's
 arguments and then `args`, so `q tests/run.q -p 5000` runs `peachq tests/run.q -p 5000 -classic` (the script must come
 first, so the extra arguments go last). `args` is split on whitespace into separate arguments, with no quoting or
 globbing, so an argument cannot contain a space. `QCMD` and `PEACHQ_Q` still name the real binary.
@@ -54,7 +55,7 @@ runner has.
 ```yaml
 - uses: peachq-org/setup-peachq@v1.2.0
   with:
-    version: 0.92.20261120
+    version: 0.94.20261210
     duckdb: true
 - run: $QCMD tests/run.q
 ```
@@ -85,7 +86,7 @@ build without saying so. That is how `0.92.20261115`, which has no release of it
 You need no action and no installer: every build is a plain download. Releases are immutable, so the URL is the pin.
 
 ```sh
-curl -fsSL https://peachq.org/file/peachq-v0.92.20261120-linux-x86_64.tar.gz | tar -xz    # q, LICENSE, NOTICE, README.md
+curl -fsSL https://peachq.org/file/peachq-v0.94.20261210-linux-x86_64.tar.gz | tar -xz    # q, README.md, LICENSE, NOTICE and third-party licenses
 ```
 
 The files are `https://peachq.org/file/peachq-v<VERSION>-<platform>.tar.gz` (`.zip` for Windows). The platforms are
@@ -93,7 +94,7 @@ The files are `https://peachq.org/file/peachq-v<VERSION>-<platform>.tar.gz` (`.z
 that the site says `darwin` where GitHub Releases say `macos`. The same works against GitHub Releases:
 
 ```sh
-curl -fsSL https://github.com/peachq-org/peachq/releases/download/v0.92.20261120/peachq-linux-x86_64.tar.gz | tar -xz
+curl -fsSL https://github.com/peachq-org/peachq/releases/download/v0.94.20261210/peachq-linux-x86_64.tar.gz | tar -xz
 ```
 
 **Latest.** `https://peachq.org/file/latest.json` names the newest build of each platform:
@@ -115,13 +116,13 @@ Windows) and `sha256sum` or `shasum`. On Windows it runs in Git Bash, which has 
 - name: install peachq
   run: |
     q=$(curl -fsSL https://raw.githubusercontent.com/peachq-org/setup-peachq/v1.2.0/install.sh |
-      bash -s -- --version 0.92.20261120 --dir "$RUNNER_TEMP/peachq")
+      bash -s -- --version 0.94.20261210 --dir "$RUNNER_TEMP/peachq")
     echo "QCMD=$q" >> "$GITHUB_ENV"
 ```
 
 ```text
 install.sh [--version V] [--dir D] [--duckdb]
-  V   0.92.20261120 (exact build), v0.92 (release tag) or latest       env PEACHQ_VERSION
+  V   0.94.20261210 (exact build), v0.92 (release tag) or latest       env PEACHQ_VERSION
   D   install directory (default ~/.peachq/<V>/<platform>[-duckdb])   env PEACHQ_INSTALL_DIR
   --duckdb  the build with DuckDB bundled (s) SQL, Parquet, s3://)    env PEACHQ_DUCKDB=true
 env PEACHQ_DIST_URL   download from https://peachq.org/file, or a mirror with its flat layout
@@ -137,8 +138,8 @@ GitHub Releases are the default. Set `dist-url` (or `PEACHQ_DIST_URL`) to `https
 the site instead. To use an internal artifact store, set it to a mirror with the site's flat layout:
 
 ```text
-https://artifacts.example.com/peachq/peachq-v0.92.20261120-linux-x86_64.tar.gz
-https://artifacts.example.com/peachq/peachq-v0.92.20261120-linux-x86_64.tar.gz.sha256
+https://artifacts.example.com/peachq/peachq-v0.94.20261210-linux-x86_64.tar.gz
+https://artifacts.example.com/peachq/peachq-v0.94.20261210-linux-x86_64.tar.gz.sha256
 https://artifacts.example.com/peachq/latest.json          # only if you want `latest`
 ```
 
@@ -161,6 +162,14 @@ under its own name first, then under its release's name.
 
 Transient network errors are retried. A missing build names the version and every URL tried.
 
-## Licence
+## License
 
-MIT, see [LICENSE](LICENSE).
+This action and its scripts are MIT, see [LICENSE](LICENSE). They contain no peachq code.
+
+### peachq's license
+
+From 0.94, peachq itself is licensed under the Business Source License 1.1 (Licensor TimeStored Ltd). Anyone may use
+it for anything other than production: development, testing, CI and evaluation are non-production, so running your
+checks with this action is free. Individuals may also use it in production for their own personal purposes; production
+use by a company needs a commercial license. Each version becomes MIT two years after it is published, and versions
+before 0.94 are MIT. Terms: [peachq.org/license](https://peachq.org/license).
